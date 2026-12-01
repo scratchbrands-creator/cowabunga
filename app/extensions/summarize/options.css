@@ -1,0 +1,17 @@
+:root { color: #1c1915; background: #f6f1e8; font: 16px/1.45 "Segoe UI", sans-serif; }
+body { margin: 0; }
+main { max-width: 36rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+h1 { font-size: 1.6rem; margin: 0 0 0.4rem; }
+p, label { color: #5c564c; }
+label { display: block; margin: 1rem 0 0.25rem; }
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #c8bfb2;
+  border-radius: 8px;
+  font: inherit;
+  color: #1c1915;
+}
+.status { min-height: 1.4rem; }
+.status.ok { color: #1d6b45; }

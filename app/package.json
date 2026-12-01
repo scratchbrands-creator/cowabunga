@@ -1,0 +1,7 @@
+{
+  "name": "private-frame",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "description": "One window. A white frame is this session. A silver frame is a private session of the same page."
+}

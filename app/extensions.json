@@ -1,0 +1,8 @@
+{
+  "brave": [],
+  "chrome": [],
+  "paths": [
+    "extensions/summarize",
+    "extensions/ublock"
+  ]
+}

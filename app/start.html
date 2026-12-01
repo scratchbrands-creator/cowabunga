@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Start</title>
+    <style>
+      body {
+        margin: 0;
+        background: #fff;
+        color: #241910;
+        font-family: "Segoe UI", sans-serif;
+      }
+      main { max-width: 640px; padding: 48px 56px; }
+      h1 { margin: 0 0 12px; font-size: 28px; font-weight: 600; }
+      p { margin: 0; font-size: 16px; line-height: 1.5; color: #3c342c; }
+      #marks { margin-top: 28px; }
+      h2 { margin: 22px 0 8px; font-size: 15px; letter-spacing: 0.02em; }
+      a { color: #241910; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+      ul { margin: 0; padding: 0; list-style: none; }
+      li { margin: 6px 0; font-size: 16px; }
+      .folder { margin-left: 0; }
+      .folder .folder { margin-left: 16px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Linkman</h1>
+      <p>Bookmarks from Linkman on this computer.</p>
+      <div id="marks"></div>
+    </main>
+    <script>
+      function addFolder(parent, folder) {
+        const block = document.createElement("section");
+        block.className = "folder";
+        const heading = document.createElement("h2");
+        heading.textContent = folder.name || "Folder";
+        block.appendChild(heading);
+        const list = document.createElement("ul");
+        for (const link of folder.links || []) {
+          if (!/^https?:\/\//i.test(link.url || "")) continue;
+          const item = document.createElement("li");
+          const anchor = document.createElement("a");
+          anchor.href = link.url;
+          anchor.textContent = link.title || link.url;
+          item.appendChild(anchor);
+          list.appendChild(item);
+        }
+        if (list.childElementCount) block.appendChild(list);
+        for (const child of folder.folders || []) addFolder(block, child);
+        parent.appendChild(block);
+      }
+      window.showMarks = function showMarks(data) {
+        const root = document.querySelector("#marks");
+        root.replaceChildren();
+        if (!data) return;
+        if (data.note) {
+          const note = document.createElement("p");
+          note.style.marginTop = "22px";
+          note.textContent = data.note;
+          root.appendChild(note);
+        }
+        for (const folder of data.folders || []) addFolder(root, folder);
+      };
+    </script>
+  </body>
+</html>

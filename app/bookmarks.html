@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bookmarks</title>
+    <style>
+      body { margin: 0; background: #f3f1eb; color: #241910; font-family: "Segoe UI", sans-serif; }
+      main { max-width: 680px; padding: 28px 32px 48px; }
+      h1 { margin: 0 0 8px; font-size: 26px; font-weight: 600; }
+      h2 { margin: 28px 0 8px; font-size: 15px; }
+      p { margin: 0; color: #3c342c; }
+      form, .row { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+      input, button { font: inherit; border: 0; border-radius: 8px; }
+      input { flex: 1; padding: 8px 10px; background: #fff; color: inherit; box-shadow: inset 0 0 0 1px rgba(36, 25, 16, 0.16); }
+      button { padding: 8px 12px; background: #241910; color: #f3f1eb; cursor: pointer; }
+      button.quiet { background: transparent; color: #241910; box-shadow: inset 0 0 0 1px rgba(36, 25, 16, 0.16); }
+      ul { list-style: none; margin: 8px 0 0; padding: 0; }
+      li { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+      li span, li a { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      a { color: #241910; }
+      .folder { margin-left: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Bookmarks</h1>
+      <p>Add an address here, or use the star on the bookmark bar for the page you are reading.</p>
+      <form id="add">
+        <input id="title" type="text" placeholder="Name" />
+        <input id="url" type="text" placeholder="https://" spellcheck="false" />
+        <button type="submit">Add</button>
+      </form>
+      <h2>Yours</h2>
+      <ul id="mine"></ul>
+      <h2>Linkman</h2>
+      <div id="linkman"></div>
+    </main>
+    <script>
+      function link(url, title) {
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.textContent = title || url;
+        anchor.addEventListener("click", (event) => {
+          event.preventDefault();
+          window.frame.go(url);
+        });
+        return anchor;
+      }
+      function renderMine(items) {
+        const list = document.querySelector("#mine");
+        list.replaceChildren();
+        for (const item of items || []) {
+          const row = document.createElement("li");
+          row.appendChild(link(item.url, item.title));
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "quiet";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", () => window.frame.bookmark("remove", item.id));
+          row.appendChild(remove);
+          list.appendChild(row);
+        }
+      }
+      function renderFolder(parent, folder) {
+        const block = document.createElement("section");
+        block.className = "folder";
+        const heading = document.createElement("h2");
+        heading.textContent = folder.name || "Folder";
+        block.appendChild(heading);
+        const list = document.createElement("ul");
+        for (const item of folder.links || []) {
+          if (!/^https?:\/\//i.test(item.url || "")) continue;
+          const row = document.createElement("li");
+          row.appendChild(link(item.url, item.title));
+          list.appendChild(row);
+        }
+        if (list.childElementCount) block.appendChild(list);
+        for (const child of folder.folders || []) renderFolder(block, child);
+        parent.appendChild(block);
+      }
+      function renderLinkman(data) {
+        const root = document.querySelector("#linkman");
+        root.replaceChildren();
+        if (data && data.note) {
+          const note = document.createElement("p");
+          note.textContent = data.note;
+          root.appendChild(note);
+        }
+        for (const folder of (data && data.folders) || []) renderFolder(root, folder);
+      }
+      async function refresh() {
+        const data = await window.frame.bookmarks();
+        renderMine(data.items);
+        renderLinkman(data.linkman);
+      }
+      document.querySelector("#add").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = document.querySelector("#title").value;
+        const url = document.querySelector("#url").value;
+        window.frame.bookmark("add", { title, url });
+        document.querySelector("#title").value = "";
+        document.querySelector("#url").value = "";
+      });
+      window.frame.onBookmarks(refresh);
+      refresh();
+    </script>
+  </body>
+</html>

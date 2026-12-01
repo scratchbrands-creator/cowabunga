@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ask</title>
+    <link rel="stylesheet" href="ask.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Ask</strong>
+      <p id="page">This page</p>
+    </header>
+    <div id="log"></div>
+    <div id="starters">
+      <button type="button" data-q="Explain this page.">Explain this page</button>
+      <button type="button" data-q="What is the argument, and where is it weak?">The argument</button>
+      <button type="button" id="selection" data-q="Explain the passage I selected." disabled>The selection</button>
+    </div>
+    <form id="composer">
+      <textarea id="question" rows="3" placeholder="Ask about this page"></textarea>
+      <button type="submit">Ask</button>
+    </form>
+    <p id="status"></p>
+    <script src="ask.js"></script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+:root { color-scheme: light; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f3f1eb;
+  color: #241910;
+  font-family: "Segoe UI", sans-serif;
+  user-select: none;
+}
+#tabs {
+  height: 34px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 148px 0 8px;
+  overflow: hidden;
+}
+#bar {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+form { flex: 1; }
+input, button, select {
+  font: inherit;
+  border: 0;
+  border-radius: 8px;
+}
+input, select {
+  box-sizing: border-box;
+  padding: 7px 10px;
+  background: #fff;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px rgba(36, 25, 16, 0.12);
+}
+input { width: 100%; }
+select { max-width: 150px; }
+button {
+  padding: 7px 12px;
+  background: #241910;
+  color: #f3f1eb;
+  cursor: pointer;
+}
+button.quiet {
+  width: 28px;
+  padding: 7px 0;
+  background: transparent;
+  color: #241910;
+  box-shadow: none;
+}
+button.tab {
+  max-width: 180px;
+  height: 28px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #241910;
+  box-shadow: none;
+}
+button.tab span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.tab .close {
+  width: 16px;
+  text-align: center;
+  opacity: 0.55;
+}
+button.tab.active {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(36, 25, 16, 0.12);
+}
+button.tab.new {
+  width: 28px;
+  max-width: 28px;
+  justify-content: center;
+  font-size: 18px;
+}
+button:disabled { opacity: 0.55; cursor: default; }
+#bookmarks {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+#bookmark-add, #bookmark-catalog, button.mark {
+  background: transparent;
+  color: #241910;
+  box-shadow: inset 0 0 0 1px rgba(36, 25, 16, 0.16);
+}
+#bookmark-add { width: 32px; padding: 4px 0; font-size: 16px; }
+#bookmark-catalog { padding: 4px 10px; }
+#bookmark-list { display: flex; gap: 6px; overflow: hidden; flex: 1; min-width: 0; }
+button.mark {
+  max-width: 180px;
+  padding: 4px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.private { background: #c5cad3; }
+body.private input { background: #f7f8fa; }

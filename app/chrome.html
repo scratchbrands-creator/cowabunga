@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Private Frame</title>
+    <link rel="stylesheet" href="chrome.css" />
+  </head>
+  <body>
+    <div id="tabs"></div>
+    <div id="bar">
+      <form id="nav">
+        <input id="url" type="text" placeholder="Address" spellcheck="false" autocomplete="off" />
+      </form>
+      <select id="place" aria-label="Location"></select>
+      <button id="swap" type="button">Make private</button>
+    </div>
+    <div id="bookmarks">
+      <button id="bookmark-add" type="button" title="Bookmark this page">★</button>
+      <button id="bookmark-catalog" type="button">Catalog</button>
+      <div id="bookmark-list"></div>
+    </div>
+    <script src="chrome.js"></script>
+  </body>
+</html>
