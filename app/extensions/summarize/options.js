@@ -2,7 +2,7 @@ const urlEl = document.querySelector("#url");
 const modelEl = document.querySelector("#model");
 const statusEl = document.querySelector("#status");
 const DEFAULT_URL = "http://127.0.0.1:11434/api/generate";
-const DEFAULT_MODEL = "qwen3:30b-a3b-instruct-2507-q4_K_M";
+const DEFAULT_MODEL = "";
 
 function isPrivateUrl(value) {
   let parsed;

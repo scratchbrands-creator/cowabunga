@@ -9,7 +9,7 @@ param(
   [string]$AiModel = "",
   [string]$AiKey = "",
   [string]$Search = "",
-  [string]$HomePage = "https://news.gaiacrafted.com/brief",
+  [string]$HomePage = "",
   [switch]$Shortcut
 )
 
@@ -38,8 +38,8 @@ function Find-BrowserExe([string]$Name) {
 }
 
 function Copy-App([string]$Dest) {
-  if (-not (Test-Path -LiteralPath (Join-Path $Source "runtime\electron.exe"))) {
-    throw "Setup is missing the program files."
+  if (-not (Test-Path -LiteralPath $Source) -or -not (Test-Path -LiteralPath (Join-Path $Source "runtime\electron.exe"))) {
+    throw "Setup is missing the program files. Unzip the whole folder so Setup.bat stays next to the app folder."
   }
   New-Item -ItemType Directory -Force -Path $Dest | Out-Null
   & robocopy $Source $Dest /E /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
@@ -49,7 +49,7 @@ function Copy-App([string]$Dest) {
 
 function Write-CowConfig([string]$Dest, [string]$ChosenBrowser, [string]$Kind, [string]$Url, [string]$Model, [string]$Key, [string]$SearchUrl, [string]$HomeUrl) {
   $start = $HomeUrl.Trim()
-  if (-not $start) { $start = "https://news.gaiacrafted.com/brief" }
+  if (-not $start) { $start = "" }
   $config = [ordered]@{
     browser = $ChosenBrowser
     home = $start
@@ -199,7 +199,7 @@ $form.Controls.Add($searchBox)
 
 Add-Label "Start page" 16 330 80 | Out-Null
 $homeBox = New-Object System.Windows.Forms.TextBox
-$homeBox.Text = "https://news.gaiacrafted.com/brief"
+$homeBox.Text = ""
 $homeBox.Location = New-Object System.Drawing.Point(100, 326)
 $homeBox.Size = New-Object System.Drawing.Size(344, 24)
 $form.Controls.Add($homeBox)

@@ -9,7 +9,6 @@ contextBridge.exposeInMainWorld("frame", {
   drag: (phase) => ipcRenderer.send("drag", phase),
   tab: (action, id) => ipcRenderer.send("tab", action, id),
   rail: (open) => ipcRenderer.send("rail", !!open),
-  place: (id) => ipcRenderer.send("place", id),
   copy: (text) => ipcRenderer.send("copy", text),
   bookmark: (action, payload) => ipcRenderer.send("bookmark", action, payload || null),
   bookmarks: () => ipcRenderer.invoke("bookmarks-list"),

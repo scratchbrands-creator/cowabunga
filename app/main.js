@@ -15,15 +15,6 @@ const COLORS = { normal: "#f3f1eb", private: "#c5cad3" };
 const START = path.join(__dirname, "start.html");
 const house = houseConfig.readConfig(__dirname);
 const HOME = house.home;
-const PIACTL = "C:\\Program Files\\Private Internet Access\\piactl.exe";
-const PLACES = [
-  { id: "direct", name: "This network" },
-  { id: "ca-toronto", name: "Canada" },
-  { id: "us-new-york", name: "USA" },
-  { id: "de-frankfurt", name: "Europe" },
-  { id: "jp-tokyo", name: "Asia" },
-  { id: "au-sydney", name: "Australia" },
-];
 
 let win;
 let chrome;
@@ -39,8 +30,6 @@ let mode = "normal";
 let swapping = false;
 let lastError = "";
 let lastRelax = "";
-let placeId = "direct";
-let placeNote = "";
 let extensionButtons = [];
 let extensionNote = "";
 let catalog = null;
@@ -50,7 +39,6 @@ let quitting = false;
 const extensionPopups = new Map();
 const externalLog = [];
 const popupHosts = new Map();
-const SKIP_EXTENSION = /bypass paywall|captcha auto solver/i;
 const UBLOCK_ORIGIN = "jcokkipkhhgiakinbnnplhkdbjbgcgpe";
 const probing = process.env.COWABUNGA_PROBE === "1";
 const probeLogs = [];
@@ -193,52 +181,8 @@ function state() {
   }));
   return {
     mode, swapping, url, error: lastError, extensions: extensionButtons, tabs: tabList,
-    places: PLACES, place: placeId, placeNote,
     bookmarks: bookmarks.read(), extensionNote, ask: askOpen,
   };
-}
-
-function piactl(args) {
-  return new Promise((resolve) => {
-    const child = spawn(PIACTL, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    child.stdout.on("data", (chunk) => { out += chunk; });
-    child.stderr.on("data", (chunk) => { out += chunk; });
-    child.on("error", (err) => resolve({ code: -1, out: String(err) }));
-    child.on("close", (code) => resolve({ code, out: out.trim() }));
-  });
-}
-
-async function readPlace() {
-  const connection = await piactl(["get", "connectionstate"]);
-  const region = await piactl(["get", "region"]);
-  if (connection.code !== 0) return;
-  placeId = /^disconnected/i.test(connection.out) ? "direct" : (region.out || "direct").trim();
-  publish();
-}
-
-async function applyPlace(id) {
-  const clean = String(id || "").trim();
-  if (!PLACES.some((item) => item.id === clean)) return;
-  placeId = clean;
-  placeNote = "";
-  publish();
-  if (probing) return;
-  if (clean === "direct") {
-    const result = await piactl(["disconnect"]);
-    if (result.code !== 0) placeNote = result.out || "Could not return to this network.";
-    publish();
-    return;
-  }
-  const set = await piactl(["set", "region", clean]);
-  if (set.code !== 0) {
-    placeNote = set.out || "Could not choose that place.";
-    publish();
-    return;
-  }
-  const connect = await piactl(["connect"]);
-  if (connect.code !== 0) placeNote = connect.out || "Could not connect that place.";
-  publish();
 }
 
 function injectMarks(view) {
@@ -351,13 +295,13 @@ function showAndOpen() {
 }
 
 function extensionsRoot() {
-  if (process.env.MYXTENSIONS) return process.env.MYXTENSIONS;
+  if (process.env.PRIVATE_FRAME_EXTENSIONS) return process.env.PRIVATE_FRAME_EXTENSIONS;
   return "";
 }
 
 function browserProfiles() {
   if (process.platform !== "win32") return { brave: "", chrome: "" };
-  const local = process.env.LOCALAPPDATA || "C:\\Users\\Admin\\AppData\\Local";
+  const local = process.env.LOCALAPPDATA || "";
   return {
     brave: path.join(local, "BraveSoftware", "Brave-Browser", "User Data", "Default", "Extensions"),
     chrome: path.join(local, "Google", "Chrome", "User Data", "Default", "Extensions"),
@@ -427,9 +371,8 @@ function extensionDirs(root) {
     if (!dir || depth > 3) return;
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (err) { return; }
-    if (SKIP_EXTENSION.test(dir)) return;
     const base = path.basename(dir);
-    if (/^(OLD|custom|mv2|node_modules|icons|open-in-frame)$/i.test(base)) return;
+    if (/^(node_modules|icons)$/i.test(base)) return;
     if (fs.existsSync(path.join(dir, "manifest.json"))) {
       found.push(dir);
       return;
@@ -531,8 +474,7 @@ async function loadExtensions(ses) {
     const name = extensionName(dir, manifest);
     const permissions = (manifest.permissions || []).filter((item) => typeof item === "string");
     const requested = listedExtensionDirs().some((item) => path.resolve(item).toLowerCase() === key);
-    const pageLayer = path.basename(dir) === "page-layer";
-    if (!requested && !pageLayer && permissions.some((item) => item === "contextMenus" || item === "downloads" || item === "nativeMessaging")) continue;
+    if (!requested && permissions.some((item) => item === "contextMenus" || item === "downloads" || item === "nativeMessaging")) continue;
     try {
       const ext = await ses.loadExtension(dir, { allowFileAccess: true });
       if (ses === session.defaultSession) buttons.push(rememberExtension(ext, dir, manifest));
@@ -1419,26 +1361,6 @@ async function probeFrame() {
   };
 }
 
-async function probePlace() {
-  if (chrome.webContents.isLoading()) {
-    await new Promise((resolve) => {
-      chrome.webContents.once("did-finish-load", resolve);
-      setTimeout(resolve, 4000);
-    });
-  }
-  publish();
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  const ui = await chrome.webContents.executeJavaScript(`(() => {
-    const select = document.querySelector("#place");
-    const names = [...select.options].map((option) => option.textContent);
-    select.value = "ca-toronto";
-    select.dispatchEvent(new Event("change"));
-    return { names, value: select.value };
-  })()`);
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  return { ui, place: placeId, visible: !!(win && win.isVisible()) };
-}
-
 async function probeLastTab() {
   const before = tabs.length;
   const id = tabs[0] && tabs[0].id;
@@ -1837,11 +1759,11 @@ async function runProbe() {
   const report = { buttons: extensionButtons, pageId: page.webContents.id, pageUrl: "", popups: {}, chrome: null, visible: false, background: null };
   const wanted = process.env.COWABUNGA_PROBE_KEYS
     ? process.env.COWABUNGA_PROBE_KEYS.split(",").map((item) => item.trim()).filter(Boolean)
-    : ["ublock", "prompt-shelf", "shelf", "site-zoom", "vault-clip", "page-layer"];
+    : ["ublock"];
   if (wanted.length === 1 && wanted[0] === "menu") {
     const term = contextActions({ selectionText: "P/E ratio" });
     const address = contextActions({ selectionText: "https://example.com/pe" });
-    const link = contextActions({ linkURL: "https://www.advisorperspectives.com/dshort", selectionText: "" });
+    const link = contextActions({ linkURL: "https://example.com/article", selectionText: "" });
     const plain = contextActions({ selectionText: "hello" });
     report.menu = {
       term: term.map((item) => item.label + " " + item.url),
@@ -1858,7 +1780,7 @@ async function runProbe() {
   if (wanted.length === 1 && wanted[0] === "ask") {
     if (ask.webContents.isLoading()) await new Promise((resolve) => ask.webContents.once("did-finish-load", resolve));
     if (rail.webContents.isLoading()) await new Promise((resolve) => rail.webContents.once("did-finish-load", resolve));
-    const sample = "data:text/html," + encodeURIComponent("<title>Sample page</title><article><p>The house model answers from the local network. Paris is the sample city.</p></article>");
+    const sample = "data:text/html," + encodeURIComponent("<title>Sample page</title><article><p>The local model answers from this computer. Paris is the sample city.</p></article>");
     await new Promise((resolve) => {
       const done = () => resolve();
       page.webContents.once("did-finish-load", done);
@@ -1951,12 +1873,6 @@ async function runProbe() {
   }
   if (wanted.length === 1 && wanted[0] === "frame") {
     report.frame = await probeFrame();
-    try { report.visible = !!(win && win.isVisible()); } catch (err) { report.visible = true; }
-    fs.writeFileSync(out, JSON.stringify(report, null, 2));
-    return;
-  }
-  if (wanted.length === 1 && wanted[0] === "place") {
-    report.place = await probePlace();
     try { report.visible = !!(win && win.isVisible()); } catch (err) { report.visible = true; }
     fs.writeFileSync(out, JSON.stringify(report, null, 2));
     return;
@@ -2095,7 +2011,6 @@ app.whenReady().then(async () => {
     return;
   }
   watchOpen();
-  readPlace();
   watchImages();
   if (process.env.FRAME_TEST !== "1") return;
   const normalSession = page.webContents.session;
@@ -2403,11 +2318,6 @@ ipcMain.on("extension-load", async (event) => {
   });
   if (result.canceled || !result.filePaths[0]) return;
   await installExtension(result.filePaths[0], true);
-});
-
-ipcMain.on("place", (event, id) => {
-  if (!fromChrome(event)) return;
-  applyPlace(id);
 });
 
 ipcMain.on("tab", (event, action, id) => {

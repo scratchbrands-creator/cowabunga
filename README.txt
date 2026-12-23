@@ -1,8 +1,10 @@
 Private Frame setup
 
-Double-click Setup.bat. Choose an install folder, Brave or Chrome, the start page, and where Ask should send the page.
+Download Cowabunga-setup.zip from the latest release, not GitHub's source download. Unzip the whole folder, so Setup.bat sits next to the app folder. Then double-click Setup.bat.
 
-The start page is the news brief. Change that address if you want Cow to open somewhere else. The choice is saved as "home" in config.json.
+Setup asks where to install, Brave or Chrome, the start page, and where Ask should send the page.
+
+Leave the start page blank to open the built-in start page. Change that address if you want Cow to open somewhere else. The choice is saved as "home" in config.json.
 
 Local uses Ollama. The address is usually http://127.0.0.1:11434 and the model name is the one Ollama has installed.
 

@@ -1,7 +1,10 @@
 const fs = require("fs");
 const path = require("path");
+const { pathToFileURL } = require("url");
 
-const NEWS = "https://news.gaiacrafted.com/brief";
+function startPage(dir) {
+  return pathToFileURL(path.join(dir || __dirname, "start.html")).href;
+}
 
 function stripSlash(value) {
   return String(value || "").trim().replace(/\/+$/, "");
@@ -26,12 +29,14 @@ function browserMenuLabel(browser) {
   return browser === "chrome" ? "Open URL in Chrome" : "Open URL in Brave";
 }
 
-function homeUrl(value) {
+function homeUrl(value, dir) {
   const raw = String(value || "").trim();
-  if (!raw) return NEWS;
+  const fallback = startPage(dir);
+  if (!raw) return fallback;
   if (/^about:/i.test(raw)) return raw;
+  if (/^file:/i.test(raw)) return raw;
   if (/^https?:\/\//i.test(raw)) return raw;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return NEWS;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return fallback;
   return "https://" + raw;
 }
 
@@ -48,7 +53,7 @@ function readConfig(dir) {
   const kind = ai.kind === "openai" ? "openai" : "ollama";
   return {
     browser,
-    home: homeUrl(parsed.home),
+    home: homeUrl(parsed.home, dir),
     search: typeof parsed.search === "string" ? parsed.search.trim() : "",
     ai: {
       kind,
@@ -59,4 +64,4 @@ function readConfig(dir) {
   };
 }
 
-module.exports = { NEWS, ollamaGenerateUrl, openaiChatUrl, browserMenuLabel, homeUrl, readConfig };
+module.exports = { startPage, ollamaGenerateUrl, openaiChatUrl, browserMenuLabel, homeUrl, readConfig };

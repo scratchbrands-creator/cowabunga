@@ -1,7 +1,7 @@
 async function askModel(message) {
   const init = {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-House-Local": "summarize" },
+    headers: { "Content-Type": "application/json", "X-Local-Model": "summarize" },
     body: JSON.stringify({
       model: message.model,
       prompt: message.prompt,

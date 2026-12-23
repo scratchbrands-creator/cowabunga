@@ -1,6 +1,6 @@
 const DEFAULT_URL = "http://127.0.0.1:11434/api/generate";
 const SEARCH_URL = "";
-const DEFAULT_MODEL = "qwen3:30b-a3b-instruct-2507-q4_K_M";
+const DEFAULT_MODEL = "";
 const LIMITS = { brief: 180, page: 520, deep: 900 };
 const inflight = new Map();
 let opening = null;
@@ -131,7 +131,7 @@ async function privateLink(title, signal) {
   const search = SEARCH_URL + "?q=" + encodeURIComponent(query);
   try {
     const response = await fetch(search + "&format=json&language=en", {
-      headers: { Accept: "application/json", "X-House-Local": "summarize" },
+      headers: { Accept: "application/json", "X-Local-Model": "summarize" },
       signal,
     });
     if (!response.ok) return { title: query, url: search };
@@ -163,7 +163,7 @@ function summaryFrom(data) {
 async function postGenerate(url, payload, signal) {
   const init = {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-House-Local": "summarize" },
+    headers: { "Content-Type": "application/json", "X-Local-Model": "summarize" },
     body: JSON.stringify(payload),
     signal,
   };

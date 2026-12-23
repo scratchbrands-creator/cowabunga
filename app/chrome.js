@@ -1,7 +1,5 @@
 const urlEl = document.querySelector("#url");
 const swapEl = document.querySelector("#swap");
-const placeEl = document.querySelector("#place");
-
 function renderTabs(list) {
   const row = document.querySelector("#tabs");
   const items = Array.isArray(list) ? list : [];
@@ -43,26 +41,6 @@ function renderTabs(list) {
   row.appendChild(add);
 }
 
-function renderPlaces(state) {
-  const items = Array.isArray(state.places) ? state.places.slice() : [];
-  if (state.place && !items.some((item) => item.id === state.place)) {
-    items.push({ id: state.place, name: state.place });
-  }
-  const key = items.map((item) => item.id).join("|");
-  if (placeEl.dataset.key !== key) {
-    placeEl.dataset.key = key;
-    placeEl.replaceChildren();
-    for (const item of items) {
-      const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = item.name;
-      placeEl.appendChild(option);
-    }
-  }
-  if (document.activeElement !== placeEl && state.place) placeEl.value = state.place;
-  placeEl.title = state.placeNote || "Location";
-}
-
 function renderBookmarks(list) {
   const row = document.querySelector("#bookmark-list");
   const items = Array.isArray(list) ? list : [];
@@ -83,7 +61,6 @@ function renderBookmarks(list) {
 
 function show(state) {
   renderTabs(state.tabs);
-  renderPlaces(state);
   renderBookmarks(state.bookmarks);
   document.body.classList.toggle("private", state.mode === "private");
   if (document.activeElement !== urlEl && state.url) urlEl.value = state.url;
@@ -105,8 +82,6 @@ document.body.addEventListener("mousedown", (event) => {
   window.addEventListener("mousemove", move);
   window.addEventListener("mouseup", up);
 });
-
-placeEl.addEventListener("change", () => window.frame.place(placeEl.value));
 
 document.querySelector("#nav").addEventListener("submit", (event) => {
   event.preventDefault();
